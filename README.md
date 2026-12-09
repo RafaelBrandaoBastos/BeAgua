@@ -80,7 +80,7 @@ Ative **Ligar modo de análise**, escolha um bairro e clique em **Analisar**. Os
 
 ### 2.6 Análise por endereço
 
-Informe um **CEP** e use **Selecionar local**. Arraste o marcador amarelo até o ponto exato e clique em **Confirmar** (ou **Apagar** para recomeçar). Depois clique em **Analisar**: aparece um **único pin roxo**, no local que você marcou, com nota e prioridade (sem sugestões em volta, o que economiza tokens), e um local em cima de um jardim já existente é recusado. A análise considera o raio de **1 km**. O CEP é consultado no ViaCEP e no OpenStreetMap só para achar a posição e não é guardado.
+Informe um **CEP** e use **Selecionar local**. Arraste o marcador amarelo até o ponto exato e clique em **Confirmar** (ou **Apagar** para recomeçar). Depois clique em **Analisar**: aparece um **único pin roxo**, no local que você marcou, com nota e prioridade (sem sugestões em volta, o que economiza tokens), e um local em cima de um jardim já existente é recusado. A análise considera o raio de **500 m**. O CEP é consultado no ViaCEP e no OpenStreetMap só para achar a posição e não é guardado.
 
 <img src="docs/img/09-analise-endereco.webp" alt="Análise por endereço: CEP, marcador amarelo e botões Confirmar e Apagar" width="100%">
 

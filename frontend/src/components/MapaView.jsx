@@ -285,7 +285,7 @@ export default function MapaView({
     const contorno = L.featureGroup();
     const estiloContorno = { pane: 'mascara', color: COR_IA, weight: 3, dashArray: '8 6', fillColor: COR_IA, fillOpacity: 0.06, interactive: false };
     if (endereco && analise.circulo) {
-      // análise do endereço: círculo de 1 km em volta do local confirmado (em vez do contorno do bairro), sem marcador no centro
+      // análise do endereço: círculo de 500 m em volta do local confirmado (em vez do contorno do bairro), sem marcador no centro
       const { lat, lng, raioM } = analise.circulo;
       L.circle([lat, lng], { ...estiloContorno, radius: raioM }).addTo(contorno);
       aneis.push(

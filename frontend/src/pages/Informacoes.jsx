@@ -111,7 +111,7 @@ export default function Informacoes() {
   const idSugestao = params.get('sugestao');
 
   const { info: infoIA } = useAnaliseInfo();
-  // ponto sugerido: de uma análise de bairro (?bairro=) ou do círculo de 1 km em volta de um local (?lat=&lng=)
+  // ponto sugerido: de uma análise de bairro (?bairro=) ou do círculo de 500 m em volta de um local (?lat=&lng=)
   const lat = params.get('lat') == null ? NaN : Number(params.get('lat'));
   const lng = params.get('lng') == null ? NaN : Number(params.get('lng'));
   const doLocal = Number.isFinite(lat) && Number.isFinite(lng);

@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Dropdown from '../components/Dropdown.jsx';
 import MapaView from '../components/MapaView.jsx';
 import { estaDisponivel, useMapa } from '../hooks/useMapa.js';
-import { faltamDados, useAtualizacaoInicial } from '../hooks/useAtualizacaoInicial.js';
+import { useDadosDoServidor } from '../hooks/useDadosDoServidor.js';
+import AtualizandoDados from '../components/AtualizandoDados.jsx';
 import PainelRecolhivel from '../components/PainelRecolhivel.jsx';
 import AvisosMapa from '../components/AvisosMapa.jsx';
 import DropdownBusca from '../components/DropdownBusca.jsx';
@@ -16,18 +17,15 @@ import { useNavigate } from 'react-router-dom';
 
 export default function Mapa() {
   const navigate = useNavigate();
-  // sem os dados no localStorage, o mapa fica travado (e os dados são atualizados) até tudo chegar
-  const [faltando] = useState(faltamDados);
-  const atualizando = useAtualizacaoInicial(faltando);
-  const { itens, carregando, erro } = useMapa(!atualizando);
+  const { pronto, atualizando } = useDadosDoServidor();
+  const { itens, carregando, erro } = useMapa(pronto);
   // ligado: só disponíveis; desligado: disponíveis e indisponíveis
   const [apenasDisponiveis, setApenasDisponiveis] = useState(false);
   const [selecionado, setSelecionado] = useState('');
   const [mostrarRede, setMostrarRede] = useState(true);
-  const { rede, carregando: carregandoRede, erro: erroRede } = useRede(mostrarRede && !atualizando);
+  const { rede, carregando: carregandoRede, erro: erroRede } = useRede(mostrarRede && pronto);
   const [mostrarCursos, setMostrarCursos] = useState(true);
-  const { cursos, carregando: carregandoCursos, erro: erroCursos } = useCursos(mostrarCursos && !atualizando);
-  const travado = faltando && (atualizando || carregando || (mostrarRede && !rede && !erroRede) || (mostrarCursos && !cursos && !erroCursos));
+  const { cursos, carregando: carregandoCursos, erro: erroCursos } = useCursos(mostrarCursos && pronto);
   const [bairroId, setBairroId] = useState('');
   // modo de análise: ligado/desligado e o tipo ('bairros' ou 'endereco'); só um tipo atua por vez
   const [ligado, setLigado] = useState(false);
@@ -198,14 +196,7 @@ export default function Mapa() {
         onInfoJardim={(id) => navigate(`/informacoes?jardim=${encodeURIComponent(id)}#jardins`)}
       />
 
-      {travado && (
-        <div className="mapa-atualizando" role="status" aria-live="polite">
-          <div className="mapa-atualizando-caixa">
-            <span className="spinner-grande" aria-hidden="true" />
-            <span>Atualizando dados</span>
-          </div>
-        </div>
-      )}
+      {atualizando && <AtualizandoDados />}
 
       <div className="paineis">
       <PainelRecolhivel className="painel" titulo="Camadas e locais" aberto={false}>

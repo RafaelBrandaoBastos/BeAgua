@@ -286,6 +286,7 @@ button, select, input { font-family: inherit; font-weight: 600; }
   font-weight: 600;
   color: var(--txt, #1d2b4f);
 }
+.mapa-atualizando.tela { position: fixed; }
 .spinner-grande {
   width: 28px;
   height: 28px;

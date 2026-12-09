@@ -1,14 +1,18 @@
 import { Link } from 'react-router-dom';
 import imgJardim from '../assets/jardim-de-chuva.webp';
 import { IconInfo, IconMap, IconSettings } from '../components/Icons.jsx';
+import AtualizandoDados from '../components/AtualizandoDados.jsx';
+import { useDadosDoServidor } from '../hooks/useDadosDoServidor.js';
 import { estaDisponivel, useMapa } from '../hooks/useMapa.js';
 
 export default function Menu() {
-  const { itens } = useMapa();
+  const { pronto, atualizando } = useDadosDoServidor();
+  const { itens } = useMapa(pronto);
   const disp = itens.filter(estaDisponivel).length;
 
   return (
     <div className="pagina">
+      {atualizando && <AtualizandoDados tela />}
       <h1>Programa Adote um Jardim de Chuva</h1>
       <p className="sub">Belo Horizonte — acompanhe os locais disponíveis para adoção.</p>
 

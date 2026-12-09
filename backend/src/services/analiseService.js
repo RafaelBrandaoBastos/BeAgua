@@ -24,7 +24,7 @@ const SEM_REDE_M = 100; // sem trecho de rede a esta distância ou mais: sem mic
 const REDE_LONGE_M = 50; // trecho de rede a esta distância ou mais: o ponto não é atendido por ele diretamente
 const LIGACAO_M = 15; // fim de trecho a menos disso de outro trecho: ligado
 const CURSO_LIGA_M = 25; // fim de trecho a menos disso de um curso d'água: desemboca nele
-const RAIO_ENDERECO_M = 1000; // análise do endereço: círculo com este raio em volta do pin
+const RAIO_ENDERECO_M = 500; // análise do endereço: círculo com este raio em volta do pin
 
 export const CRITERIOS = [
   {
@@ -975,7 +975,7 @@ async function baseDoEndereco(lat, lng) {
       const onde = bairros.find((b) => dentroDoBairro(0, 0, b.poligonos.map((pol) => pol.map((anel) => anel.map(xy)))));
       if (!onde) throw Object.assign(new Error('Esse ponto fica fora dos bairros de Belo Horizonte.'), { status: 404 });
       const base = await calcularRegiao(
-        { id: 'raio', nome: 'Raio de 1 km em volta do seu local', areaKm2: Math.PI, poligonos: circulo(lat, lng, RAIO_ENDERECO_M) },
+        { id: 'raio', nome: 'Raio de 500 m em volta do seu local', areaKm2: Math.PI * (RAIO_ENDERECO_M / 1000) ** 2, poligonos: circulo(lat, lng, RAIO_ENDERECO_M) },
         0, // análise por endereço: um único ponto, o local marcado (sem sugestões em volta)
         { lat, lng },
       );
@@ -994,7 +994,7 @@ async function baseDoEndereco(lat, lng) {
   return basesEndereco.get(chave);
 }
 
-// Analisa o círculo de 1 km em volta de um ponto (lat/lng). Mesmo formato de resposta da análise de bairro.
+// Analisa o círculo de 500 m em volta de um ponto (lat/lng). Mesmo formato de resposta da análise de bairro.
 export async function analisarEndereco(lat, lng, chave, tentativa = null) {
   if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) {
     throw Object.assign(new Error('Coordenadas inválidas.'), { status: 400 });
@@ -1005,7 +1005,7 @@ export async function analisarEndereco(lat, lng, chave, tentativa = null) {
 async function comIA(base, chave, tentativa) {
   const nomeParaIA =
     base.tipo === 'endereco'
-      ? `região de 1 km de raio em volta de um local escolhido pelo usuário, no bairro ${base.localBairro}`
+      ? `região de 500 m de raio em volta de um local escolhido pelo usuário, no bairro ${base.localBairro}`
       : base.bairro.nome;
   const ia = base.pontos.length && chave
     ? await gerarTextosIA(nomeParaIA, base.pontos, base.contexto, chave, tentativa)

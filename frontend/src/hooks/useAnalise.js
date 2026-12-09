@@ -98,7 +98,7 @@ export function useAnalise(bairroId, usarChave = false) {
   return { analise, carregando, erro };
 }
 
-/** Análise do círculo de 1 km em volta de um local (a mesma do mapa), para reabrir um ponto na página Informações. lat/lng vazios = nenhuma. */
+/** Análise do círculo de 500 m em volta de um local (a mesma do mapa), para reabrir um ponto na página Informações. lat/lng vazios = nenhuma. */
 export function useAnaliseLocal(lat, lng, usarChave = false) {
   const modo = usarChave && lerChave() ? 'ia' : 'auto';
   const ok = Number.isFinite(lat) && Number.isFinite(lng);
