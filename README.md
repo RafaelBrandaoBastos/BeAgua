@@ -131,7 +131,7 @@ Na **análise por endereço** do CEP **30380-110** (Rua Tenente Renato César, C
 
 ### 3.2 O alagamento real
 
-A mesma região já sofreu um **alagamento real**, com a água tomando a rua e os carros ilhados.
+A mesma rua já sofreu um **alagamento real**, com a água tomando a rua e os carros ilhados.
 
 <img src="docs/img/11-caso-real-enchente.webp" alt="Alagamento real na região apontada pelo BeAgua" width="100%">
 
