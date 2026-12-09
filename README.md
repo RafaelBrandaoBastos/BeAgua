@@ -1,6 +1,6 @@
 # BeAgua
 
-Aplicação web para explorar os **jardins de chuva** de Belo Horizonte e encontrar bons locais para novos jardins, cruzando a **rede de microdrenagem**, os **cursos d'água** e os **bairros**. Os dados são abertos, publicados pela Prefeitura de Belo Horizonte (PBH) no [Portal de Dados Abertos](https://dados.pbh.gov.br).
+Aplicação web para explorar os **jardins de chuva** de Belo Horizonte e encontrar bons locais para novos jardins, cruzando a **rede de microdrenagem**, os **cursos d'água** e os **bairros**. Os dados são abertos, publicados pela PBH no [Portal de Dados Abertos](https://dados.pbh.gov.br).
 
 
 ## Índice
