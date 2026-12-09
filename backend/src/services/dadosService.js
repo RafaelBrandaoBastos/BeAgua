@@ -56,32 +56,33 @@ async function atualizarDataset(ds) {
   const todos = await listarLinks(ds.url);
   const recente = csvMaisRecente(todos.map(nomeDoArquivo));
   const links = todos.filter((u) => !ehCsv(nomeDoArquivo(u)) || nomeDoArquivo(u) === recente);
-  const resultados = [];
+  // os arquivos do dataset baixam ao mesmo tempo; a falha de um não impede os outros
+  const resultados = await Promise.all(
+    links.map(async (url) => {
+      let nome = url;
+      try {
+        nome = nomeDoArquivo(url);
+        const novo = Buffer.from(await (await fetchComTimeout(url)).arrayBuffer());
+        const caminho = path.join(ds.pasta, nome);
+        const antigo = await lerSeExiste(caminho);
 
-  for (const url of links) {
-    let nome = url;
-    try {
-      nome = nomeDoArquivo(url);
-      const novo = Buffer.from(await (await fetchComTimeout(url)).arrayBuffer());
-      const caminho = path.join(ds.pasta, nome);
-      const antigo = await lerSeExiste(caminho);
-
-      let status;
-      if (antigo === null) {
-        await fs.writeFile(caminho, novo);
-        status = 'novo';
-      } else if (!antigo.equals(novo)) {
-        await fs.unlink(caminho);
-        await fs.writeFile(caminho, novo);
-        status = 'atualizado';
-      } else {
-        status = 'inalterado';
+        let status;
+        if (antigo === null) {
+          await fs.writeFile(caminho, novo);
+          status = 'novo';
+        } else if (!antigo.equals(novo)) {
+          await fs.unlink(caminho);
+          await fs.writeFile(caminho, novo);
+          status = 'atualizado';
+        } else {
+          status = 'inalterado';
+        }
+        return { nome, status };
+      } catch (e) {
+        return { nome, status: 'erro', erro: e.message };
       }
-      resultados.push({ nome, status });
-    } catch (e) {
-      resultados.push({ nome, status: 'erro', erro: e.message });
-    }
-  }
+    }),
+  );
 
   const okRecente = resultados.some((r) => r.nome === recente && r.status !== 'erro');
   if (okRecente) {
@@ -101,14 +102,16 @@ export async function atualizarDados() {
   const resultados = [];
   const falhas = [];
 
-  for (const ds of Object.values(DATASETS)) {
-    try {
-      resultados.push(...(await atualizarDataset(ds)));
-    } catch (e) {
-      falhas.push(e);
-      resultados.push({ dataset: ds.id, nome: ds.nome, status: 'erro', erro: e.message });
+  // os datasets também são atualizados ao mesmo tempo (antes, um depois do outro)
+  const porDataset = await Promise.allSettled(Object.values(DATASETS).map(atualizarDataset));
+  Object.values(DATASETS).forEach((ds, i) => {
+    const r = porDataset[i];
+    if (r.status === 'fulfilled') resultados.push(...r.value);
+    else {
+      falhas.push(r.reason);
+      resultados.push({ dataset: ds.id, nome: ds.nome, status: 'erro', erro: r.reason.message });
     }
-  }
+  });
   if (falhas.length === Object.keys(DATASETS).length) throw falhas[0];
 
   const conta = (s) => resultados.filter((r) => r.status === s).length;

@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import Dropdown from '../components/Dropdown.jsx';
 import MapaView from '../components/MapaView.jsx';
 import { estaDisponivel, useMapa } from '../hooks/useMapa.js';
-import { useAtualizacaoInicial } from '../hooks/useAtualizacaoInicial.js';
+import { faltamDados, useAtualizacaoInicial } from '../hooks/useAtualizacaoInicial.js';
 import PainelRecolhivel from '../components/PainelRecolhivel.jsx';
 import AvisosMapa from '../components/AvisosMapa.jsx';
 import DropdownBusca from '../components/DropdownBusca.jsx';
@@ -16,7 +16,9 @@ import { Link, useNavigate } from 'react-router-dom';
 
 export default function Mapa() {
   const navigate = useNavigate();
-  const atualizando = useAtualizacaoInicial();
+  // sem os dados no localStorage, o mapa fica travado (e os dados são atualizados) até tudo chegar
+  const [faltando] = useState(faltamDados);
+  const atualizando = useAtualizacaoInicial(faltando);
   const { itens, carregando, erro } = useMapa(!atualizando);
   // ligado: só disponíveis; desligado: disponíveis e indisponíveis
   const [apenasDisponiveis, setApenasDisponiveis] = useState(false);
@@ -25,6 +27,7 @@ export default function Mapa() {
   const { rede, carregando: carregandoRede, erro: erroRede } = useRede(mostrarRede && !atualizando);
   const [mostrarCursos, setMostrarCursos] = useState(true);
   const { cursos, carregando: carregandoCursos, erro: erroCursos } = useCursos(mostrarCursos && !atualizando);
+  const travado = faltando && (atualizando || carregando || (mostrarRede && !rede && !erroRede) || (mostrarCursos && !cursos && !erroCursos));
   const [bairroId, setBairroId] = useState('');
   // modo de análise: ligado/desligado e o tipo ('bairros' ou 'endereco'); só um tipo atua por vez
   const [ligado, setLigado] = useState(false);
@@ -212,7 +215,7 @@ export default function Mapa() {
         onInfoJardim={(id) => navigate(`/informacoes?jardim=${encodeURIComponent(id)}#jardins`)}
       />
 
-      {atualizando && (
+      {travado && (
         <div className="mapa-atualizando" role="status" aria-live="polite">
           <div className="mapa-atualizando-caixa">
             <span className="spinner-grande" aria-hidden="true" />

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { IconRefresh } from '../components/Icons.jsx';
 import { limparCacheAnalise } from '../hooks/useAnalise.js';
 import { limparCacheCursos } from '../hooks/useCursos.js';
+import { limparCacheJardins } from '../hooks/useMapa.js';
 import { limparCacheRede } from '../hooks/useRede.js';
 import { getDados, atualizarDados } from '../services/api.js';
 import { ChaveIA, ContaUsuario } from './ConfigConta.jsx';
@@ -25,6 +26,7 @@ export default function Configuracoes() {
     setMensagem('');
     try {
       const r = await atualizarDados();
+      limparCacheJardins();
       limparCacheRede();
       limparCacheCursos();
       limparCacheAnalise();

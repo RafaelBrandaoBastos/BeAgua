@@ -1,17 +1,23 @@
 import { useEffect, useState } from 'react';
 import { atualizarDados } from '../services/api.js';
+import { temCache } from '../services/cacheLocal.js';
 import { limparCacheAnalise } from './useAnalise.js';
 import { limparCacheCursos } from './useCursos.js';
+import { limparCacheJardins } from './useMapa.js';
 import { limparCacheRede } from './useRede.js';
 
-// Uma vez por abertura do site: a primeira vez que o mapa abre, os dados da PBH são baixados de novo.
-// Guardado no módulo, então voltar ao mapa depois de visitar outra página não repete o download.
+// Guardado no módulo: voltar ao mapa depois de visitar outra página não repete o download.
 let tentativa = null;
+
+/** O mapa só precisa travar (e atualizar os dados) se faltar algum dado no localStorage e ainda não houve atualização nesta aba. */
+export const faltamDados = () => tentativa === null && !['jardins', 'rede', 'cursos'].every(temCache);
 
 function atualizarUmaVez() {
   tentativa ??= atualizarDados()
     .catch(() => {}) // se falhar (ex.: PBH fora do ar), o mapa usa os arquivos que o servidor já tem
     .finally(() => {
+      // dados novos no servidor: as cópias antigas (memória e localStorage) deixam de valer
+      limparCacheJardins();
       limparCacheRede();
       limparCacheCursos();
       limparCacheAnalise();
@@ -19,17 +25,18 @@ function atualizarUmaVez() {
   return tentativa;
 }
 
-/** `atualizando` fica verdadeiro até a primeira atualização dos dados terminar; só então o mapa busca os dados. */
-export function useAtualizacaoInicial() {
-  const [atualizando, setAtualizando] = useState(true);
+/** `atualizando` fica verdadeiro enquanto os dados são atualizados; sem `precisa`, nem começa. */
+export function useAtualizacaoInicial(precisa) {
+  const [atualizando, setAtualizando] = useState(precisa);
 
   useEffect(() => {
+    if (!precisa) return;
     let vivo = true;
     atualizarUmaVez().then(() => vivo && setAtualizando(false));
     return () => {
       vivo = false;
     };
-  }, []);
+  }, [precisa]);
 
   return atualizando;
 }
