@@ -610,7 +610,7 @@ export default function Informacoes() {
         <p>
           No mapa, ao ligar o interruptor &ldquo;Ligar modo de análise&rdquo;, aparece um dropdown separado (com a seta roxa) para
           escolher um bairro de Belo Horizonte, ou informar um CEP. Os pontos só aparecem ao clicar em &ldquo;Analisar&rdquo;; desligar o
-          interruptor os remove. O app sugere até 16 pontos onde um novo jardim de chuva poderia ser colocado. Cada ponto aparece como um pin roxo, igual ao dos
+          interruptor os remove. O app sugere até 25 pontos onde um novo jardim de chuva poderia ser colocado. Cada ponto aparece como um pin roxo, igual ao dos
           jardins de chuva existentes, e o contorno do bairro é desenhado em roxo tracejado.
         </p>
 
@@ -647,10 +647,18 @@ export default function Informacoes() {
           Isso é feito por cálculo, não pela IA, para que as posições sejam reais e a conta possa ser conferida. O app
           marca pontos a cada {infoIA?.passoM ?? 40} m ao longo da rede de microdrenagem (a rede segue as ruas), nos fins
           de trecho que ficam sem ligação a outra rede ou a um curso d'água, e numa grade de pontos perto de cursos d'água,
-          onde pode não haver rede nenhuma. Dá uma nota de 0 a 100 a cada um e escolhe os melhores, com pelo menos{' '}
-          {infoIA?.espacoMinM ?? 150} m entre dois pontos sugeridos. A ideia é valorizar onde a rede falta, principalmente
-          perto de cursos d'água, e não onde ela já existe. Como o cadastro da PBH pode estar incompleto, todo ponto deve
-          ser confirmado em vistoria.
+          onde pode não haver rede nenhuma. Dá uma nota de 0 a 100 a cada um e escolhe até 25, nesta ordem de prioridade:
+        </p>
+        <ol>
+          <li>um ponto perto de cada <b>encontro de córregos sem microdrenagem</b>;</li>
+          <li>locais com <b>córrego perto e sem microdrenagem</b> por perto;</li>
+          <li>locais <b>sem jardim de chuva</b> por perto;</li>
+          <li>o que sobrar da cota espalha os pontos, para <b>cobrir o bairro</b> por inteiro.</li>
+        </ol>
+        <p>
+          Entre dois pontos fica pelo menos {infoIA?.espacoMinM ?? 150} m (75 m na etapa dos encontros). A ideia é valorizar onde a
+          rede falta, principalmente perto de cursos d'água, e não onde ela já existe. Cada pin diz por qual etapa foi escolhido.
+          Como o cadastro da PBH pode estar incompleto, todo ponto deve ser confirmado em vistoria.
         </p>
         {infoIA && (
           <div className="info-cards">
@@ -858,7 +866,7 @@ export default function Informacoes() {
           itens={[
             ['Pin verde', 'Jardim de chuva disponível para adoção.'],
             ['Pin coral', 'Jardim de chuva já adotado (indisponível).'],
-            ['Pin roxo', 'Possível jardim de chuva sugerido pela análise de um bairro (até 16 pontos). Na análise por endereço há um único pin roxo, no local que você marcou, com nota e prioridade; locais em cima de um jardim já existente são recusados. O popup mostra a nota e uma estrela por critério (roxa se atendido, cinza se não).'],
+            ['Pin roxo', 'Possível jardim de chuva sugerido pela análise de um bairro (até 25 pontos). Na análise por endereço há um único pin roxo, no local que você marcou, com nota e prioridade; locais em cima de um jardim já existente são recusados. O popup mostra a nota e uma estrela por critério (roxa se atendido, cinza se não).'],
             ['Linhas laranja', 'Trechos da rede de microdrenagem. Todas têm a mesma cor, independentemente do material.'],
             ['Linhas azuis', "Trechos de cursos d'água (rios, ribeirões e córregos). Ficam abaixo da rede e dos pins."],
             ['Linha vermelha com contorno escuro', "O trecho (da rede ou de um curso d'água) que você tocou, enquanto o popup está aberto."],

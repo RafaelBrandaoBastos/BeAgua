@@ -51,6 +51,7 @@ export function popupSugestao(p, bairroNome) {
   return (
     `<b>${p.marcado ? 'Possível jardim de chuva no local que você marcou' : 'Possível jardim de chuva'}</b> (#${esc(p.id)})<br>` +
     `${prioridadeHtml(p.motivos)}<br>` +
+    (p.escolha ? `<span class="escolha">Escolhido por: ${esc(p.escolha)}</span><br>` : '') +
     `${esc(bairroNome)}<br>` +
     `Nota ${esc(p.nota)}/100 · ${esc(p.estrelas)} de ${esc(p.maxEstrelas)} critérios atendidos` +
     `<details class="crits-det"><summary>Critérios (${esc(p.estrelas)} de ${esc(p.maxEstrelas)})</summary><div class="crits">${criteriosHtml(p.motivos)}</div></details>`

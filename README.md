@@ -70,7 +70,7 @@ Ao clicar em um jardim, o popup mostra endereço, bairro, regional, área em m²
 
 ### 2.5 Modo de análise por bairro
 
-Ative **Ligar modo de análise**, escolha um bairro e clique em **Analisar**. Os **pontos roxos** só aparecem depois desse clique: o mapa esmaece o resto da cidade, contorna o bairro com linha tracejada roxa e mostra até 16 sugestões de novos jardins.
+Ative **Ligar modo de análise**, escolha um bairro e clique em **Analisar**. Os **pontos roxos** só aparecem depois desse clique: o mapa esmaece o resto da cidade, contorna o bairro com linha tracejada roxa e mostra até 25 sugestões de novos jardins, escolhidas nesta ordem de prioridade: (1) encontros de córregos sem microdrenagem, (2) córregos sem microdrenagem por perto, (3) locais sem jardim de chuva por perto e (4) espaçamento para cobrir o bairro.
 
 <img src="docs/img/07-modo-analise.webp" alt="Modo de análise ligado, com o bairro Serra analisado" width="100%">
 

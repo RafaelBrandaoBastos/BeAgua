@@ -17,7 +17,15 @@ const ESPACO_MIN_M = 150; // distância mínima entre dois pontos sugeridos
 const JARDIM_MIN_M = 60; // mais perto que isso de um jardim existente, o ponto é descartado
 const RAIO_DENSIDADE_M = 150;
 const RAIO_CURSO_M = 350;
-const LIMITE_PADRAO = 16;
+const LIMITE_PADRAO = 25;
+const CONF_ESTRELA_M = 150; // um encontro de córregos sem rede é "atendido" por um ponto a até esta distância
+const ESPACO_CONFLUENCIA_M = 75; // espaçamento mínimo na etapa 1 (cobrir todos os encontros vale mais que espaçar)
+const ETAPAS = {
+  1: 'Encontro de córregos sem microdrenagem',
+  2: 'Córrego perto e sem microdrenagem',
+  3: 'Sem jardim de chuva por perto',
+  4: 'Cobertura do bairro (espaçamento entre os pontos)',
+};
 const JARDIM_BLOQUEIO_M = 10; // local marcado a esta distância (ou menos) da borda de um jardim existente é recusado
 const GRADE_M = 60; // pontos candidatos fora da rede: uma grade desta distância, perto de cursos d'água
 const SEM_REDE_M = 100; // sem trecho de rede a esta distância ou mais: sem microdrenagem no local
@@ -451,12 +459,54 @@ async function calcularRegiao(bairro, limite, alvo = null) {
     marcado = { ...avaliar(c, true), marcado: true };
   }
 
-  // escolhe os melhores, com espaçamento mínimo entre eles (e do local marcado, que não conta no limite)
-  avaliados.sort((a, b) => b.nota - a.nota);
+  // Escolha dos pontos, nesta ordem de prioridade, até o limite (o local marcado não conta no limite):
+  //  1. um ponto perto de cada encontro de córregos sem microdrenagem;
+  //  2. locais com córrego perto e sem microdrenagem por perto;
+  //  3. locais sem jardim de chuva por perto;
+  //  4. o que sobrar da cota espalha os pontos, para cobrir o bairro por inteiro.
   const escolhidos = [];
-  for (const a of avaliados) {
+  const usados = new Set();
+  const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+  const longe = (a, minimo) => [marcado, ...escolhidos].every((e) => !e || dist(e, a) >= minimo);
+  const escolher = (a, etapa) => {
+    usados.add(a);
+    escolhidos.push({ ...a, etapa });
+  };
+  const maxDe = Object.fromEntries(CRITERIOS.map((c) => [c.id, c.max]));
+
+  // etapa 1: cada encontro recebe o melhor candidato a até 150 m dele (a menos que um ponto já escolhido o atenda)
+  const porEncontro = confluencias
+    .map((f) => ({ f, melhor: avaliados.filter((a) => dist(a, f) <= CONF_ESTRELA_M).sort((a, b) => b.nota - a.nota)[0] }))
+    .filter((e) => e.melhor)
+    .sort((a, b) => b.melhor.nota - a.melhor.nota);
+  for (const { f } of porEncontro) {
     if (escolhidos.length >= limite) break;
-    if ([marcado, ...escolhidos].every((e) => !e || Math.hypot(e.x - a.x, e.y - a.y) >= ESPACO_MIN_M)) escolhidos.push(a);
+    if (escolhidos.some((e) => dist(e, f) <= CONF_ESTRELA_M)) continue;
+    const a = avaliados.filter((c) => !usados.has(c) && dist(c, f) <= CONF_ESTRELA_M && longe(c, ESPACO_CONFLUENCIA_M)).sort((x, y) => y.nota - x.nota)[0];
+    if (a) escolher(a, 1);
+  }
+
+  // etapas 2 e 3: os melhores de cada grupo, respeitando o espaçamento mínimo
+  const preencher = (etapa, serve, ordem) => {
+    for (const a of avaliados.filter((c) => !usados.has(c) && serve(c)).sort(ordem)) {
+      if (escolhidos.length >= limite) break;
+      if (longe(a, ESPACO_MIN_M)) escolher(a, etapa);
+    }
+  };
+  preencher(2, (a) => atendido(a.partes.curso, maxDe.curso) && atendido(a.partes.rede, maxDe.rede), (a, b) => b.nota - a.nota);
+  preencher(3, (a) => atendido(a.partes.lacuna, maxDe.lacuna), (a, b) => b.dJardim - a.dJardim || b.nota - a.nota);
+
+  // etapa 4: sempre o candidato mais distante de jardins e de pontos já escolhidos, até espalhar pelo bairro
+  const resto = avaliados.filter((a) => !usados.has(a));
+  const dmin = resto.map((a) => Math.min(a.dJardim, ...[marcado, ...escolhidos].filter(Boolean).map((e) => dist(e, a))));
+  while (escolhidos.length < limite && resto.length) {
+    let i = 0;
+    for (let k = 1; k < resto.length; k++) if (dmin[k] > dmin[i]) i = k;
+    if (dmin[i] < ESPACO_MIN_M) break;
+    const a = resto[i];
+    escolher(a, 4);
+    for (let k = 0; k < resto.length; k++) dmin[k] = Math.min(dmin[k], dist(resto[k], a));
+    dmin[i] = -1;
   }
 
   const pontos = (marcado ? [marcado, ...escolhidos] : escolhidos).map((a, i) => {
@@ -483,6 +533,8 @@ async function calcularRegiao(bairro, limite, alvo = null) {
     return {
       id: i + 1,
       marcado: Boolean(a.marcado), // o local que o usuário marcou (análise por endereço)
+      etapa: a.etapa ?? null, // por que o ponto foi escolhido (1 a 4, em ordem de prioridade)
+      escolha: a.etapa ? ETAPAS[a.etapa] : null,
       lat: Math.round(lat * 1e6) / 1e6,
       lng: Math.round(lng * 1e6) / 1e6,
       nota: a.nota,
