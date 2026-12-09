@@ -17,7 +17,7 @@ export default function Mapa() {
   const navigate = useNavigate();
   const { itens, carregando, erro } = useMapa();
   // ligado: só disponíveis; desligado: disponíveis e indisponíveis
-  const [apenasDisponiveis, setApenasDisponiveis] = useState(true);
+  const [apenasDisponiveis, setApenasDisponiveis] = useState(false);
   const [selecionado, setSelecionado] = useState('');
   const [mostrarRede, setMostrarRede] = useState(true);
   const { rede, carregando: carregandoRede, erro: erroRede } = useRede(mostrarRede);
@@ -211,7 +211,7 @@ export default function Mapa() {
       />
 
       <div className="paineis">
-      <PainelRecolhivel className="painel" titulo="Camadas e locais">
+      <PainelRecolhivel className="painel" titulo="Camadas e locais" aberto={false}>
         <label className="switch">
           <span>Mostrar apenas disponíveis</span>
           <span className="slider">
