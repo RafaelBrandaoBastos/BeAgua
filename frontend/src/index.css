@@ -262,6 +262,39 @@ button, select, input { font-family: inherit; font-weight: 600; }
 }
 @keyframes girar { to { transform: rotate(360deg); } }
 
+/* primeira abertura do mapa: mapa descolorido com o aviso no centro enquanto os dados são baixados */
+.mapa-atualizando {
+  position: absolute;
+  inset: 0;
+  z-index: 3000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.45);
+  -webkit-backdrop-filter: grayscale(1);
+  backdrop-filter: grayscale(1);
+  cursor: progress;
+}
+.mapa-atualizando-caixa {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 24px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.25);
+  font-weight: 600;
+  color: var(--txt, #1d2b4f);
+}
+.spinner-grande {
+  width: 28px;
+  height: 28px;
+  border: 4px solid #d6e0f5;
+  border-top-color: #2f6fed;
+  border-radius: 50%;
+  animation: girar 0.8s linear infinite;
+}
+
 /* caixas do mapa que recolhem e expandem */
 .painel-cabeca { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; padding: 0; border: 0; background: none; color: var(--txt); font: inherit; font-size: 1.1rem; font-weight: 700; text-align: left; cursor: pointer; }
 .painel-cabeca:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 4px; border-radius: 8px; }

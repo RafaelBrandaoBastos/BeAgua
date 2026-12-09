@@ -3,7 +3,8 @@ import { getMapa } from '../services/api.js';
 
 export const estaDisponivel = (i) => i.disponibilidade === 'Disponível';
 
-export function useMapa() {
+/** Carrega os jardins quando `ativo` fica verdadeiro (o mapa espera a atualização inicial dos dados). */
+export function useMapa(ativo = true) {
   const [mapa, setMapa] = useState({ arquivo: null, itens: [] });
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState('');
@@ -20,8 +21,8 @@ export function useMapa() {
   }, []);
 
   useEffect(() => {
-    recarregar();
-  }, [recarregar]);
+    if (ativo) recarregar();
+  }, [ativo, recarregar]);
 
   return { ...mapa, carregando, erro, recarregar };
 }
