@@ -858,7 +858,7 @@ export default function Informacoes() {
           itens={[
             ['Pin verde', 'Jardim de chuva disponível para adoção.'],
             ['Pin coral', 'Jardim de chuva já adotado (indisponível).'],
-            ['Pin roxo', 'Possível jardim de chuva sugerido pela análise de um bairro ou de um endereço (até 16 pontos). Na análise por endereço, o local que você marcou também vira um pin roxo, com nota e prioridade; locais em cima de um jardim já existente são recusados. O popup mostra a nota e uma estrela por critério (roxa se atendido, cinza se não).'],
+            ['Pin roxo', 'Possível jardim de chuva sugerido pela análise de um bairro (até 16 pontos). Na análise por endereço há um único pin roxo, no local que você marcou, com nota e prioridade; locais em cima de um jardim já existente são recusados. O popup mostra a nota e uma estrela por critério (roxa se atendido, cinza se não).'],
             ['Linhas laranja', 'Trechos da rede de microdrenagem. Todas têm a mesma cor, independentemente do material.'],
             ['Linhas azuis', "Trechos de cursos d'água (rios, ribeirões e córregos). Ficam abaixo da rede e dos pins."],
             ['Linha vermelha com contorno escuro', "O trecho (da rede ou de um curso d'água) que você tocou, enquanto o popup está aberto."],

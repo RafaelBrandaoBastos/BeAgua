@@ -1,5 +1,6 @@
 import { IA } from '../config/index.js';
 import { bairrosAtual, cursosAtual, mapaAtual, redeAtual } from './mapaService.js';
+import { areasVerdes } from './verdesService.js';
 
 /*
  * Análise de bairro: sugere pontos para novos jardins de chuva.
@@ -204,6 +205,16 @@ async function calcularRegiao(bairro, limite, alvo = null) {
 
   const [{ itens: jardins }, { itens: rede }, { itens: cursos }] = await Promise.all([mapaAtual(), redeAtual(), cursosAtual()]);
 
+  // áreas verdes (matas e florestas) que tocam a região: não se sugerem jardins ali nem se aceita o local marcado nelas
+  const verdes = (await areasVerdes())
+    .map((pol) => pol.map((anel) => anel.map(xy)))
+    .filter((pol) => {
+      const xs = pol[0].map((p) => p[0]);
+      const ys = pol[0].map((p) => p[1]);
+      return Math.max(...xs) >= caixa.x0 && Math.min(...xs) <= caixa.x1 && Math.max(...ys) >= caixa.y0 && Math.min(...ys) <= caixa.y1;
+    });
+  const emAreaVerde = (x, y) => verdes.some((pol) => dentroDoBairro(x, y, [pol]));
+
   // jardins existentes (centro do polígono), de qualquer situação
   const jardinsXY = jardins
     .map((j) => {
@@ -338,6 +349,7 @@ async function calcularRegiao(bairro, limite, alvo = null) {
   const avaliar = (c, forcar = false) => {
     const dJardim = jardinsXY.reduce((m, [jx, jy]) => Math.min(m, Math.hypot(jx - c.x, jy - c.y)), Infinity);
     if (!forcar && dJardim < JARDIM_MIN_M) return null;
+    if (!forcar && emAreaVerde(c.x, c.y)) return null; // mata ou floresta: não se sugere jardim ali
 
     let dCurso = Infinity;
     let cursoProx = null;
@@ -405,9 +417,11 @@ async function calcularRegiao(bairro, limite, alvo = null) {
   };
 
   const avaliados = [];
-  for (const c of [...candidatos, ...extras]) {
-    const a = avaliar(c);
-    if (a) avaliados.push(a);
+  if (limite > 0) {
+    for (const c of [...candidatos, ...extras]) {
+      const a = avaliar(c);
+      if (a) avaliados.push(a);
+    }
   }
 
   // Local marcado pelo usuário: recusado em cima de um jardim existente; senão, sempre vira um ponto (com nota e prioridade).
@@ -428,6 +442,9 @@ async function calcularRegiao(bairro, limite, alvo = null) {
           { status: 422 },
         );
       }
+    }
+    if (emAreaVerde(x, y)) {
+      throw Object.assign(new Error('Esse local fica em uma área verde (mata ou floresta). Mova o pin para outro ponto.'), { status: 422 });
     }
     const c = { x, y, trecho: null };
     c.vizinhos = Math.min(contarVizinhos(c), maiorDensidade);
@@ -959,7 +976,7 @@ async function baseDoEndereco(lat, lng) {
       if (!onde) throw Object.assign(new Error('Esse ponto fica fora dos bairros de Belo Horizonte.'), { status: 404 });
       const base = await calcularRegiao(
         { id: 'raio', nome: 'Raio de 1 km em volta do seu local', areaKm2: Math.PI, poligonos: circulo(lat, lng, RAIO_ENDERECO_M) },
-        LIMITE_PADRAO,
+        0, // análise por endereço: um único ponto, o local marcado (sem sugestões em volta)
         { lat, lng },
       );
       return {
@@ -967,7 +984,7 @@ async function baseDoEndereco(lat, lng) {
         tipo: 'endereco',
         circulo: { lat, lng, raioM: RAIO_ENDERECO_M },
         localBairro: onde.nome,
-        aviso: base.pontos.some((p) => !p.marcado) ? null : 'Não há rede de microdrenagem cadastrada neste raio de 1 km: nenhum ponto pôde ser sugerido.',
+        aviso: null,
       };
     })();
     p.catch(() => basesEndereco.delete(chave));

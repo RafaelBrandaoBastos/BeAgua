@@ -157,12 +157,12 @@ export default function Mapa() {
       <button type="button" className="btn-ia" onClick={analisar} disabled={!podeAnalisar}>
         Analisar
       </button>
-      {(modoIA || modoEnd) && analisando && <p className="ia-status">{modoEnd ? 'Calculando os pontos num raio de 1 km...' : 'Calculando os pontos do bairro...'}</p>}
+      {(modoIA || modoEnd) && analisando && <p className="ia-status">{modoEnd ? 'Calculando o seu local...' : 'Calculando os pontos do bairro...'}</p>}
       {analise && !analisando && !analise.aviso && (
         <p className="ia-resumo">
           {analise.resumo ??
             (modoEnd
-              ? `${analise.pontos.filter((p) => !p.marcado).length} pontos sugeridos para vistoria num raio de 1 km do seu local (bairro ${analise.localBairro}), além do pin no local que você marcou.`
+              ? `Análise do local que você marcou (bairro ${analise.localBairro}): um ponto, com nota e prioridade.`
               : `${analise.pontos.length} pontos sugeridos para vistoria em ${analise.bairro.nome}.`)}
         </p>
       )}
@@ -271,7 +271,7 @@ export default function Mapa() {
               onChange={escolherModo}
               options={[
                 { value: 'bairros', titulo: 'Análise do meu bairro', detalhe: 'Escolha um bairro e veja os melhores pontos para jardins' },
-                { value: 'endereco', titulo: 'Análise do meu endereço', detalhe: 'Informe bairro, rua e número para avaliar o seu local' },
+                { value: 'endereco', titulo: 'Análise do meu endereço', detalhe: 'Informe o CEP e avalie só o seu local. Economiza tokens' },
               ]}
             />
             {modoIA && (
@@ -329,7 +329,7 @@ export default function Mapa() {
                     {end.local.bairro && end.local.rua ? ` (${end.local.bairro})` : ''}. Arraste o marcador amarelo até o local exato e toque em Confirmar.
                   </p>
                 )}
-                {end.confirmado && end.local && <p className="ia-endereco">Local confirmado: CEP {end.local.cep}. Clique em Analisar para ver os pontos.</p>}
+                {end.confirmado && end.local && <p className="ia-endereco">Local confirmado: CEP {end.local.cep}. Clique em Analisar para ver o ponto.</p>}
               </>
             )}
             {blocoAnalise}

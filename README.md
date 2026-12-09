@@ -76,9 +76,11 @@ Ative **Ligar modo de análise**, escolha um bairro e clique em **Analisar**. Os
 
 > A análise usa só os **critérios** (sem IA) e escreve as justificativas em texto automático. A IA entra apenas no **relatório em PDF**.
 
+> Não são sugeridos pontos em **áreas verdes** (matas, florestas e reservas naturais, do OpenStreetMap, no arquivo `backend/geodados/areas_verdes.json`), e na análise por endereço um local marcado nelas é recusado.
+
 ### 2.6 Análise por endereço
 
-Informe um **CEP** e use **Selecionar local**. Arraste o marcador amarelo até o ponto exato e clique em **Confirmar** (ou **Apagar** para recomeçar). Depois clique em **Analisar**: o local que você marcou também vira um pin roxo, com nota e prioridade, e um local em cima de um jardim já existente é recusado. A análise considera o raio de **1 km**. O CEP é consultado no ViaCEP e no OpenStreetMap só para achar a posição e não é guardado.
+Informe um **CEP** e use **Selecionar local**. Arraste o marcador amarelo até o ponto exato e clique em **Confirmar** (ou **Apagar** para recomeçar). Depois clique em **Analisar**: aparece um **único pin roxo**, no local que você marcou, com nota e prioridade (sem sugestões em volta, o que economiza tokens), e um local em cima de um jardim já existente é recusado. A análise considera o raio de **1 km**. O CEP é consultado no ViaCEP e no OpenStreetMap só para achar a posição e não é guardado.
 
 <img src="docs/img/09-analise-endereco.webp" alt="Análise por endereço: CEP, marcador amarelo e botões Confirmar e Apagar" width="100%">
 
@@ -125,7 +127,7 @@ Um exemplo de alagamento real na mesma região que o BeAgua apontou.
 
 ### 3.1 Análise do CEP 30380-110
 
-Na **análise por endereço** do CEP **30380-110** (Rua Tenente Renato César, Cidade Jardim), o BeAgua apontou 8 pontos num raio de 1 km. O **ponto #1** recebeu **prioridade Urgente** (encontro de córregos próximo e sem microdrenagem) e **nota 100/100**, com **4 de 4 critérios** atendidos.
+Na **análise por endereço** do CEP **30380-110** (Rua Tenente Renato César, Cidade Jardim), na versão da análise que sugeria pontos num raio de 1 km, o BeAgua apontou o **ponto #1**, que recebeu **prioridade Urgente** (encontro de córregos próximo e sem microdrenagem) e **nota 100/100**, com **4 de 4 critérios** atendidos.
 
 <img src="docs/img/10-caso-real-analise.webp" alt="Análise do CEP 30380-110: ponto #1 com prioridade Urgente, nota 100/100 e 4 de 4 critérios" width="100%">
 
