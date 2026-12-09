@@ -70,15 +70,15 @@ Ao clicar em um jardim, o popup mostra endereço, bairro, regional, área em m²
 
 ### 2.5 Modo de análise por bairro
 
-Ative **Ligar modo de análise**, escolha um bairro e clique em **Analisar com IA**. O mapa esmaece o resto da cidade, contorna o bairro com linha tracejada roxa e mostra **pontos roxos** com sugestões de novos jardins.
+Ative **Ligar modo de análise**, escolha um bairro e clique em **Analisar**. Os **pontos roxos** só aparecem depois desse clique: o mapa esmaece o resto da cidade, contorna o bairro com linha tracejada roxa e mostra até 16 sugestões de novos jardins.
 
 <img src="docs/img/07-modo-analise.webp" alt="Modo de análise ligado, com o bairro Serra analisado" width="100%">
 
-> Sem chave de IA a análise funciona igual: o app avisa e as justificativas saem em **texto automático**. Com a chave, a IA escreve as justificativas.
+> A análise usa só os **critérios** (sem IA) e escreve as justificativas em texto automático. A IA entra apenas no **relatório em PDF**.
 
 ### 2.6 Análise por endereço
 
-Informe um **CEP** e use **Selecionar local**. Arraste o marcador amarelo até o ponto exato e clique em **Confirmar** (ou **Apagar** para recomeçar). A análise considera o raio de **1 km**. O CEP é consultado no ViaCEP e no OpenStreetMap só para achar a posição e não é guardado.
+Informe um **CEP** e use **Selecionar local**. Arraste o marcador amarelo até o ponto exato e clique em **Confirmar** (ou **Apagar** para recomeçar). Depois clique em **Analisar**: o local que você marcou também vira um pin roxo, com nota e prioridade, e um local em cima de um jardim já existente é recusado. A análise considera o raio de **1 km**. O CEP é consultado no ViaCEP e no OpenStreetMap só para achar a posição e não é guardado.
 
 <img src="docs/img/09-analise-endereco.webp" alt="Análise por endereço: CEP, marcador amarelo e botões Confirmar e Apagar" width="100%">
 

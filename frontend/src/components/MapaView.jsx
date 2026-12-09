@@ -58,6 +58,7 @@ export default function MapaView({
   onConfirmarPendente,
   onApagarPendente,
   confirmandoPendente,
+  pendenteConfirmado,
   onGerarRelatorio,
   onGerarRelatorioPonto,
 }) {
@@ -310,8 +311,8 @@ export default function MapaView({
       // mesmo pin dos jardins de chuva existentes, em roxo
       L.marker([p.lat, p.lng], {
         icon: icone(COR_IA, false),
-        title: `Possível jardim, ${p.estrelas} de ${p.maxEstrelas} critérios atendidos`,
-        zIndexOffset: 500,
+        title: `${p.marcado ? 'Possível jardim no local que você marcou' : 'Possível jardim'}, ${p.estrelas} de ${p.maxEstrelas} critérios atendidos`,
+        zIndexOffset: p.marcado ? 700 : 500, // o local marcado fica por cima dos outros
       })
         .bindPopup(
           (marcadorPopup) => {
@@ -385,7 +386,12 @@ export default function MapaView({
     apag.disabled = Boolean(confirmandoPendente);
     conf.innerHTML = confirmandoPendente ? '<span class="spinner" aria-hidden="true"></span> Calculando' : 'Confirmar';
     conf.setAttribute('aria-busy', confirmandoPendente ? 'true' : 'false');
-  }, [confirmandoPendente, pendente?.id]);
+    // depois de confirmado, o pin fica parado até o usuário clicar em "Analisar" (só resta Apagar)
+    conf.style.display = pendenteConfirmado ? 'none' : '';
+    const dica = el.querySelector('.pino-dica');
+    if (dica) dica.textContent = pendenteConfirmado ? 'Local confirmado: clique em Analisar' : 'Arraste até o local exato';
+    camadaPendente.current?.dragging?.[pendenteConfirmado ? 'disable' : 'enable']();
+  }, [confirmandoPendente, pendenteConfirmado, pendente?.id]);
 
   // destaca e centraliza o item selecionado
   useEffect(() => {

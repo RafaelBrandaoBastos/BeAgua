@@ -16,7 +16,8 @@ const ESPACO_MIN_M = 150; // distância mínima entre dois pontos sugeridos
 const JARDIM_MIN_M = 60; // mais perto que isso de um jardim existente, o ponto é descartado
 const RAIO_DENSIDADE_M = 150;
 const RAIO_CURSO_M = 350;
-const LIMITE_PADRAO = 8;
+const LIMITE_PADRAO = 16;
+const JARDIM_BLOQUEIO_M = 10; // local marcado a esta distância (ou menos) da borda de um jardim existente é recusado
 const GRADE_M = 60; // pontos candidatos fora da rede: uma grade desta distância, perto de cursos d'água
 const SEM_REDE_M = 100; // sem trecho de rede a esta distância ou mais: sem microdrenagem no local
 const REDE_LONGE_M = 50; // trecho de rede a esta distância ou mais: o ponto não é atendido por ele diretamente
@@ -180,7 +181,8 @@ async function calcular(id, limite) {
 }
 
 // região: { id, nome, areaKm2, poligonos } com poligonos [polígono][anel][[lat, lng]] (um bairro ou um círculo)
-async function calcularRegiao(bairro, limite) {
+// alvo (opcional): { lat, lng } do local marcado pelo usuário; ele entra na lista como um ponto a mais, sempre avaliado
+async function calcularRegiao(bairro, limite, alvo = null) {
   // projeção local centrada na região
   const todos = bairro.poligonos.flat(2);
   const lats = todos.map((p) => p[0]);
@@ -332,10 +334,10 @@ async function calcularRegiao(bairro, limite) {
   for (const c of extras) c.vizinhos = Math.min(contarVizinhos(c), maiorDensidade);
 
   // pontuação
-  const avaliados = [];
-  for (const c of [...candidatos, ...extras]) {
+  // Avalia um ponto; devolve null se ele é descartado. `forcar`: o local marcado pelo usuário nunca é descartado.
+  const avaliar = (c, forcar = false) => {
     const dJardim = jardinsXY.reduce((m, [jx, jy]) => Math.min(m, Math.hypot(jx - c.x, jy - c.y)), Infinity);
-    if (dJardim < JARDIM_MIN_M) continue;
+    if (!forcar && dJardim < JARDIM_MIN_M) return null;
 
     let dCurso = Infinity;
     let cursoProx = null;
@@ -350,7 +352,7 @@ async function calcularRegiao(bairro, limite) {
       if (appDe(s.curso) > 0 && d < appDe(s.curso)) dentroApp = true;
       if (d <= 200 && s.curso.tipoCanal === 'CANAL REVESTIDO FECHADO') fechadoPerto = true;
     }
-    if (dentroApp) continue;
+    if (dentroApp && !forcar) return null;
     if (dCurso > RAIO_CURSO_M) cursoProx = null;
 
     // distância à rede: 0 sobre um trecho; só procura até SEM_REDE_M
@@ -364,7 +366,7 @@ async function calcularRegiao(bairro, limite) {
       }
     }
     if (dRede > SEM_REDE_M) dRede = Infinity;
-    if (dCurso < 10 && cursoProx?.tipoCanal !== 'CANAL REVESTIDO FECHADO') continue; // em cima do próprio curso d'água
+    if (!forcar && dCurso < 10 && cursoProx?.tipoCanal !== 'CANAL REVESTIDO FECHADO') return null; // em cima do próprio curso d'água
     const redeTipo = c.pontaSolta ? 'interrompida' : dRede >= REDE_LONGE_M ? 'ausente' : 'cadastrada';
     const trecho = c.trecho ?? trechoPerto;
     const mm = trecho && redeTipo === 'cadastrada' ? secaoMm(trecho) : null;
@@ -383,7 +385,7 @@ async function calcularRegiao(bairro, limite) {
       confluencia: pontosConfluencia(dConf),
       lacuna: pontosLacuna(dJardim),
     };
-    avaliados.push({
+    return {
       x: c.x,
       y: c.y,
       nota: partes.curso + partes.rede + partes.confluencia + partes.lacuna,
@@ -399,18 +401,48 @@ async function calcularRegiao(bairro, limite) {
       conf,
       densidadeM: c.vizinhos * PASSO_M,
       partes,
-    });
+    };
+  };
+
+  const avaliados = [];
+  for (const c of [...candidatos, ...extras]) {
+    const a = avaliar(c);
+    if (a) avaliados.push(a);
   }
 
-  // escolhe os melhores, com espaçamento mínimo entre eles
+  // Local marcado pelo usuário: recusado em cima de um jardim existente; senão, sempre vira um ponto (com nota e prioridade).
+  let marcado = null;
+  if (alvo) {
+    const [x, y] = xy([alvo.lat, alvo.lng]);
+    for (const j of jardins) {
+      const anel = j.poligono.map(xy);
+      let d = dentroDoAnel(x, y, anel) ? 0 : Infinity;
+      for (let k = 0; k < anel.length; k++) {
+        const [ax, ay] = anel[k];
+        const [bx, by] = anel[(k + 1) % anel.length];
+        d = Math.min(d, distPontoSegmento(x, y, ax, ay, bx, by));
+      }
+      if (d <= JARDIM_BLOQUEIO_M) {
+        throw Object.assign(
+          new Error(`Esse local fica em cima de um jardim de chuva já existente (#${j.id}${j.endereco ? `, ${j.endereco}` : ''}). Mova o pin para outro ponto.`),
+          { status: 422 },
+        );
+      }
+    }
+    const c = { x, y, trecho: null };
+    c.vizinhos = Math.min(contarVizinhos(c), maiorDensidade);
+    marcado = { ...avaliar(c, true), marcado: true };
+  }
+
+  // escolhe os melhores, com espaçamento mínimo entre eles (e do local marcado, que não conta no limite)
   avaliados.sort((a, b) => b.nota - a.nota);
   const escolhidos = [];
   for (const a of avaliados) {
     if (escolhidos.length >= limite) break;
-    if (escolhidos.every((e) => Math.hypot(e.x - a.x, e.y - a.y) >= ESPACO_MIN_M)) escolhidos.push(a);
+    if ([marcado, ...escolhidos].every((e) => !e || Math.hypot(e.x - a.x, e.y - a.y) >= ESPACO_MIN_M)) escolhidos.push(a);
   }
 
-  const pontos = escolhidos.map((a, i) => {
+  const pontos = (marcado ? [marcado, ...escolhidos] : escolhidos).map((a, i) => {
     const [lat, lng] = latlng(a.x, a.y);
     const m = {
       trechoId: a.trecho?.id ?? null,
@@ -433,6 +465,7 @@ async function calcularRegiao(bairro, limite) {
     const motivos = motivosDe(a, m);
     return {
       id: i + 1,
+      marcado: Boolean(a.marcado), // o local que o usuário marcou (análise por endereço)
       lat: Math.round(lat * 1e6) / 1e6,
       lng: Math.round(lng * 1e6) / 1e6,
       nota: a.nota,
@@ -726,6 +759,7 @@ async function gerarTextosIA(bairroNome, pontos, contexto, chave, tentativa = nu
         ? 'sem curso perto'
         : `curso ${nomeClasse(m.cursoClasse)}${m.cursoNome ? ' ' + m.cursoNome : ''} ${fmt(m.cursoDistM)}m${m.cursoFechadoPerto ? ' (canal fechado perto)' : ''}`;
     const dados = [
+      p.marcado ? 'LOCAL MARCADO PELO USUÁRIO (avalie-o como os demais)' : null,
       m.redeTipo === 'interrompida'
         ? 'rede interrompida aqui'
         : m.redeTipo === 'ausente'
@@ -926,13 +960,14 @@ async function baseDoEndereco(lat, lng) {
       const base = await calcularRegiao(
         { id: 'raio', nome: 'Raio de 1 km em volta do seu local', areaKm2: Math.PI, poligonos: circulo(lat, lng, RAIO_ENDERECO_M) },
         LIMITE_PADRAO,
+        { lat, lng },
       );
       return {
         ...base,
         tipo: 'endereco',
         circulo: { lat, lng, raioM: RAIO_ENDERECO_M },
         localBairro: onde.nome,
-        aviso: base.pontos.length ? null : 'Não há rede de microdrenagem cadastrada neste raio de 1 km: nenhum ponto pôde ser sugerido.',
+        aviso: base.pontos.some((p) => !p.marcado) ? null : 'Não há rede de microdrenagem cadastrada neste raio de 1 km: nenhum ponto pôde ser sugerido.',
       };
     })();
     p.catch(() => basesEndereco.delete(chave));

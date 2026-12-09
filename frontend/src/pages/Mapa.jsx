@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Dropdown from '../components/Dropdown.jsx';
 import MapaView from '../components/MapaView.jsx';
 import { estaDisponivel, useMapa } from '../hooks/useMapa.js';
@@ -6,13 +6,13 @@ import { faltamDados, useAtualizacaoInicial } from '../hooks/useAtualizacaoInici
 import PainelRecolhivel from '../components/PainelRecolhivel.jsx';
 import AvisosMapa from '../components/AvisosMapa.jsx';
 import DropdownBusca from '../components/DropdownBusca.jsx';
-import { useAnalise, useAnaliseIA, useBairros } from '../hooks/useAnalise.js';
+import { useAnalise, useBairros } from '../hooks/useAnalise.js';
 import { useEndereco } from '../hooks/useEndereco.js';
-import { getAnaliseEndereco, getAnaliseJardins, getRelatorio } from '../services/api.js';
+import { getRelatorio } from '../services/api.js';
 import { useCursos } from '../hooks/useCursos.js';
 import { useRede } from '../hooks/useRede.js';
-import { lerChave, useChaveIA } from '../hooks/useChaveIA.js';
-import { Link, useNavigate } from 'react-router-dom';
+import { lerChave } from '../hooks/useChaveIA.js';
+import { useNavigate } from 'react-router-dom';
 
 export default function Mapa() {
   const navigate = useNavigate();
@@ -42,22 +42,25 @@ export default function Mapa() {
     return n.length > 5 ? `${n.slice(0, 5)}-${n.slice(5)}` : n;
   };
   const { bairros, erro: erroBairros } = useBairros(modoIA);
-  // desligado: justificativas em texto automático; ligado: IA com a chave que o usuário guardou em Configurações
-  const chaveIA = useChaveIA();
-  // ao escolher o bairro, os pontos saem com texto automático; o botão pede a escrita da IA com a chave do usuário
-  const { analise: analiseBase, carregando: carregandoBairro, erro: erroAnalise } = useAnalise(modoIA ? bairroId : '', false);
-  const iaBairro = useAnaliseIA(modoIA && bairroId ? `${bairroId}:ia` : '', (chave, n) => getAnaliseJardins(bairroId, chave, n));
+  // A análise é só o cálculo por critérios (sem IA). Os pontos roxos só aparecem depois de clicar em "Analisar".
+  const [bairroAnalisado, setBairroAnalisado] = useState('');
+  const { analise: analiseBairro, carregando: carregandoBairro, erro: erroAnalise } = useAnalise(modoIA ? bairroAnalisado : '', false);
   const end = useEndereco();
-  const chaveEnd = modoEnd && end.confirmado && end.local ? `end:${end.local.lat},${end.local.lng}:ia` : '';
-  const iaEnd = useAnaliseIA(chaveEnd, async (chave, n) => ({ ...(await getAnaliseEndereco(end.local.lat, end.local.lng, chave, n)), endereco: end.local }));
-  const ia = modoEnd ? iaEnd : iaBairro;
-  const analise = modoEnd ? (end.confirmado ? (iaEnd.resultado ?? end.analise) : null) : modoIA ? (iaBairro.resultado ?? analiseBase) : null;
+  const [endAnalisado, setEndAnalisado] = useState(false);
+  useEffect(() => {
+    if (!end.confirmado) setEndAnalisado(false); // novo CEP ou pin apagado: os pontos somem até analisar de novo
+  }, [end.confirmado]);
+  const analise = modoEnd ? (end.confirmado && endAnalisado ? end.analise : null) : modoIA ? analiseBairro : null;
   const analisando = modoEnd ? end.buscando : carregandoBairro;
-  const comChave = Boolean(analise?.ia?.usada);
+  const podeAnalisar = !analisando && (modoEnd ? end.confirmado && !endAnalisado : Boolean(bairroId) && bairroId !== bairroAnalisado);
+  const analisar = () => (modoEnd ? setEndAnalisado(true) : setBairroAnalisado(bairroId));
   const escolherModo = (novo) => {
     setLigado(novo !== '');
     if (novo) setTipo(novo);
-    if (novo !== 'bairros') setBairroId(''); // some o contorno e os pontos do bairro
+    if (novo !== 'bairros') {
+      setBairroId('');
+      setBairroAnalisado(''); // some o contorno e os pontos do bairro
+    }
     if (novo !== 'endereco') end.limpar();
   };
 
@@ -139,9 +142,7 @@ export default function Mapa() {
     modoEnd && end.erro.texto && { tipo: 'erro', texto: amigavel(end.erro.texto), id: end.erro.vez },
     ...(modoEnd ? (analise?.observacoes ?? []) : []).map((texto) => ({ tipo: 'aviso', texto })),
     analise?.aviso && { tipo: 'aviso', texto: analise.aviso },
-    ...ia.avisos,
     ...avisosRel,
-    ia.resultado && !ia.resultado.aviso && ia.resultado.ia.erro && !ia.executando && { tipo: 'erro', texto: ia.resultado.ia.motivo },
   ].filter(Boolean);
 
   const resumo = carregando
@@ -150,37 +151,18 @@ export default function Mapa() {
       ? `${filtrados.length} locais disponíveis`
       : `${filtrados.length} locais (${qtdDisp} disponíveis)`;
 
-  // botão da IA, aviso de chave e resumo: iguais nas duas análises
-  const blocoIA = (
+  // botão Analisar e resumo: iguais nas duas análises
+  const blocoAnalise = (
     <>
-      <button
-        type="button"
-        className="btn-ia"
-        onClick={ia.analisar}
-        disabled={!chaveIA || ia.executando || analisando || !analise || Boolean(analise.aviso)}
-        aria-busy={ia.executando}
-      >
-        {ia.executando ? (
-          <>
-            <span className="spinner" aria-hidden="true" />
-            Aguardando modelo{ia.tentativa > 1 ? ` (tentativa ${ia.tentativa})` : ''}
-          </>
-        ) : (
-          'Analisar com IA'
-        )}
+      <button type="button" className="btn-ia" onClick={analisar} disabled={!podeAnalisar}>
+        Analisar
       </button>
-      {!chaveIA && (
-        <p className="aviso" id="aviso-sem-chave">
-          Você ainda não inseriu sua chave de IA. Cole-a em <Link to="/configuracoes">Configurações</Link> para usar a IA; enquanto isso, as
-          justificativas saem em texto automático.
-        </p>
-      )}
       {(modoIA || modoEnd) && analisando && <p className="ia-status">{modoEnd ? 'Calculando os pontos num raio de 1 km...' : 'Calculando os pontos do bairro...'}</p>}
       {analise && !analisando && !analise.aviso && (
         <p className="ia-resumo">
           {analise.resumo ??
             (modoEnd
-              ? `${analise.pontos.length} pontos sugeridos para vistoria num raio de 1 km do seu local (bairro ${analise.localBairro}).`
+              ? `${analise.pontos.filter((p) => !p.marcado).length} pontos sugeridos para vistoria num raio de 1 km do seu local (bairro ${analise.localBairro}), além do pin no local que você marcou.`
               : `${analise.pontos.length} pontos sugeridos para vistoria em ${analise.bairro.nome}.`)}
         </p>
       )}
@@ -196,7 +178,8 @@ export default function Mapa() {
         analise={analise}
         onGerarRelatorio={gerarRelatorioJardim}
         onGerarRelatorioPonto={gerarRelatorioPonto}
-        pendente={modoEnd && end.local && !end.confirmado ? end.local : null}
+        pendente={modoEnd && end.local && !(end.confirmado && endAnalisado) ? end.local : null}
+        pendenteConfirmado={end.confirmado}
         onMoverPendente={end.mover}
         onConfirmarPendente={end.confirmar}
         onApagarPendente={end.limpar}
@@ -205,7 +188,7 @@ export default function Mapa() {
           navigate(
             (circulo
               ? `/informacoes?lat=${circulo.lat}&lng=${circulo.lng}&sugestao=${encodeURIComponent(ponto)}`
-              : `/informacoes?bairro=${encodeURIComponent(bairro)}&sugestao=${encodeURIComponent(ponto)}`) + `${comChave ? '&ia=1' : ''}#analise`,
+              : `/informacoes?bairro=${encodeURIComponent(bairro)}&sugestao=${encodeURIComponent(ponto)}`) + '#analise',
           )
         }
         selecionadoId={selecionadoValido}
@@ -294,11 +277,14 @@ export default function Mapa() {
             {modoIA && (
               <DropdownBusca
                 className="dd-roxo"
-                ariaLabel="Escolher bairro para a análise com IA"
+                ariaLabel="Escolher bairro para a análise"
                 placeholder="Escolha um bairro para analisar"
                 buscaPlaceholder="Buscar bairro..."
                 value={bairroId}
-                onChange={setBairroId}
+                onChange={(v) => {
+                  setBairroId(v);
+                  setBairroAnalisado(''); // os pontos só voltam ao clicar em Analisar
+                }}
                 disabled={!bairros.length}
                 options={bairros.map((b) => ({ value: b.id, titulo: b.nome }))}
               />
@@ -343,10 +329,10 @@ export default function Mapa() {
                     {end.local.bairro && end.local.rua ? ` (${end.local.bairro})` : ''}. Arraste o marcador amarelo até o local exato e toque em Confirmar.
                   </p>
                 )}
-                {end.confirmado && end.local && <p className="ia-endereco">Local confirmado: CEP {end.local.cep}.</p>}
+                {end.confirmado && end.local && <p className="ia-endereco">Local confirmado: CEP {end.local.cep}. Clique em Analisar para ver os pontos.</p>}
               </>
             )}
-            {blocoIA}
+            {blocoAnalise}
           </>
         )}
       </PainelRecolhivel>

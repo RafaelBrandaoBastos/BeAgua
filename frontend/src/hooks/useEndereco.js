@@ -5,7 +5,7 @@ import { geocodificarEndereco, getAnaliseEndereco } from '../services/api.js';
  * Análise do endereço do usuário, em duas etapas:
  *  1. buscar(cep): acha a posição aproximada do CEP e põe um pin amarelo, que o usuário arrasta até o local exato;
  *  2. confirmar(): só então calcula os critérios (texto automático) e o pin vira roxo.
- * A escrita da IA é pedida depois, pelo botão "Analisar com IA", reaproveitando as coordenadas.
+ * Os pontos só aparecem no mapa quando o usuário clica em "Analisar" (o resultado já está guardado aqui).
  */
 export function useEndereco() {
   const [local, setLocal] = useState(null); // { id, lat, lng, nome, cep, rua, bairro }

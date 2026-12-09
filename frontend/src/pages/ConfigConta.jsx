@@ -67,8 +67,8 @@ export function ChaveIA() {
     <div className="box">
       <h2>Chave de IA</h2>
       <p className="sub">
-        A análise com IA do mapa usa a sua própria chave, então a cota (e o custo, se houver) é sua. Sem chave, o app usa
-        texto automático. Dá para criar uma chave gratuita do Google Gemini em{' '}
+        O relatório com IA do mapa usa a sua própria chave, então a cota (e o custo, se houver) é sua. A análise do mapa não usa
+        IA, e sem chave só o relatório não é gerado. Dá para criar uma chave gratuita do Google Gemini em{' '}
         <a href="https://aistudio.google.com/apikey" target="_blank" rel="noreferrer">
           aistudio.google.com/apikey
         </a>

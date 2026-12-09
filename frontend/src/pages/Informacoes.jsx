@@ -608,9 +608,9 @@ export default function Informacoes() {
       {/* ---------------- Análise com IA ---------------- */}
       <Secao id="analise" titulo="Análise com IA">
         <p>
-          No mapa, ao ligar o interruptor &ldquo;Análise com IA&rdquo;, aparece um dropdown separado (com a seta roxa) para
-          escolher um bairro de Belo Horizonte. Desligar o interruptor esconde o dropdown e remove os pontos roxos. O app sugere
-          alguns pontos onde um novo jardim de chuva poderia ser colocado. Cada ponto aparece como um pin roxo, igual ao dos
+          No mapa, ao ligar o interruptor &ldquo;Ligar modo de análise&rdquo;, aparece um dropdown separado (com a seta roxa) para
+          escolher um bairro de Belo Horizonte, ou informar um CEP. Os pontos só aparecem ao clicar em &ldquo;Analisar&rdquo;; desligar o
+          interruptor os remove. O app sugere até 16 pontos onde um novo jardim de chuva poderia ser colocado. Cada ponto aparece como um pin roxo, igual ao dos
           jardins de chuva existentes, e o contorno do bairro é desenhado em roxo tracejado.
         </p>
 
@@ -621,9 +621,9 @@ export default function Informacoes() {
               ['Modelo de IA', infoIA.modelo],
               ['Provedor', infoIA.provedor],
               ['Chave de acesso', 'A sua própria, colada em Configurações. O site não tem chave própria: a cota (e o custo, se houver) é de quem usa. Uma chave gratuita do Google Gemini basta'],
-              ['No mapa', 'O interruptor "Usar minha chave de IA" liga a IA; desligado, as justificativas saem em texto automático. Sem chave guardada, o interruptor fica bloqueado'],
-              ['Se a IA falhar', 'Por limite de uso, chave recusada ou provedor fora do ar, o app avisa num pop-up e usa o texto automático'],
-              ['O que a IA faz', 'Escreve a justificativa de cada ponto e o resumo do bairro, com base nos números calculados'],
+              ['No mapa', 'O botão "Analisar" usa só os critérios, sem IA, e as justificativas saem em texto automático. A IA só escreve o relatório, no botão "Gerar relatório com IA" dos popups'],
+              ['Se a IA falhar', 'Por limite de uso, chave recusada ou provedor fora do ar, o app avisa num pop-up e o relatório não é gerado'],
+              ['O que a IA faz', 'Escreve o texto do relatório de um local, com base nos números calculados'],
               ['O que a IA não faz', 'Não escolhe as posições, não altera as estrelas e não vê nada além dos números enviados'],
             ]}
           />
@@ -858,7 +858,7 @@ export default function Informacoes() {
           itens={[
             ['Pin verde', 'Jardim de chuva disponível para adoção.'],
             ['Pin coral', 'Jardim de chuva já adotado (indisponível).'],
-            ['Pin roxo', 'Possível jardim de chuva sugerido pela análise de um bairro. O popup mostra a nota e uma estrela por critério (roxa se atendido, cinza se não).'],
+            ['Pin roxo', 'Possível jardim de chuva sugerido pela análise de um bairro ou de um endereço (até 16 pontos). Na análise por endereço, o local que você marcou também vira um pin roxo, com nota e prioridade; locais em cima de um jardim já existente são recusados. O popup mostra a nota e uma estrela por critério (roxa se atendido, cinza se não).'],
             ['Linhas laranja', 'Trechos da rede de microdrenagem. Todas têm a mesma cor, independentemente do material.'],
             ['Linhas azuis', "Trechos de cursos d'água (rios, ribeirões e córregos). Ficam abaixo da rede e dos pins."],
             ['Linha vermelha com contorno escuro', "O trecho (da rede ou de um curso d'água) que você tocou, enquanto o popup está aberto."],

@@ -49,7 +49,7 @@ export const prioridadeHtml = (motivos) => {
 
 export function popupSugestao(p, bairroNome) {
   return (
-    `<b>Possível jardim de chuva</b> (#${esc(p.id)})<br>` +
+    `<b>${p.marcado ? 'Possível jardim de chuva no local que você marcou' : 'Possível jardim de chuva'}</b> (#${esc(p.id)})<br>` +
     `${prioridadeHtml(p.motivos)}<br>` +
     `${esc(bairroNome)}<br>` +
     `Nota ${esc(p.nota)}/100 · ${esc(p.estrelas)} de ${esc(p.maxEstrelas)} critérios atendidos` +
