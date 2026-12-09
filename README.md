@@ -2,8 +2,6 @@
 
 Aplicação web para explorar os **jardins de chuva** de Belo Horizonte e encontrar bons locais para novos jardins, cruzando a **rede de microdrenagem**, os **cursos d'água** e os **bairros**. Os dados são abertos, publicados pela Prefeitura de Belo Horizonte (PBH) no [Portal de Dados Abertos](https://dados.pbh.gov.br).
 
-🔗 **Acesse a aplicação:** [https://beagua.onrender.com](https://beagua.onrender.com/)
-Entre com a conta de teste: usuário `teste`, senha `1224teste`.
 
 ## Índice
 
@@ -19,10 +17,11 @@ Entre com a conta de teste: usuário `teste`, senha `1224teste`.
 
 ## 1. Quickstart
 
-1. Abra [beagua.onrender.com](https://beagua.onrender.com/). O plano grátis do Render "dorme" quando parado, então a primeira abertura pode levar cerca de 1 minuto.
-2. Entre com a conta de teste: usuário `teste`, senha `1224teste`.
-3. No menu, abra **Mapa** e explore as camadas.
-4. Para gerar relatórios com IA, cadastre uma chave gratuita do Google Gemini em **Configurações → Chave de IA** (veja [2.8](#28-relatório-com-ia)).
+🔗 **Acesse a aplicação:** [https://beagua.onrender.com](https://beagua.onrender.com/)
+O plano grátis do Render "dorme" quando parado, então a primeira abertura pode levar cerca de 1 minuto.
+1. Entre com a conta de teste: usuário `teste`, senha `1224teste`.
+2. No menu, abra **Mapa** e explore as camadas.
+3. Para gerar relatórios com IA, cadastre uma chave gratuita do Google Gemini em **Configurações → Chave de IA** (veja [2.8](#28-relatório-com-ia)).
 
 ### 1.1 Login
 
