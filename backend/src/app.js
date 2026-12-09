@@ -4,7 +4,6 @@ import compression from 'compression';
 import routes from './routes/index.js';
 import path from 'path';
 import { fileURLToPath } from 'url';
-// (imports ficam no topo do arquivo)
 
 const dist = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../frontend/dist');
 const app = express();
