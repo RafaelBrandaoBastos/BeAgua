@@ -6,10 +6,11 @@ import { limparCacheRede } from './useRede.js';
 
 /*
  * Garante que o servidor tem os arquivos da PBH antes de as telas pedirem os dados. No Render grátis o disco é
- * temporário: depois que o serviço dorme ou reinicia, a pasta de dados volta vazia. Se estiver vazia, baixa tudo
- * de novo ("atualizando"); se já tem arquivos, não faz nada. Acontece uma vez por abertura do site.
+ * temporário: depois que o serviço dorme ou reinicia, a pasta de dados volta vazia. Se faltar o CSV de algum conjunto,
+ * baixa tudo de novo ("atualizando"); se estão todos lá, não faz nada. Acontece uma vez por abertura do site.
  * fase: 'verificando' (pergunta rápida ao servidor) -> 'atualizando' (só se estava vazio) -> 'pronto'.
  */
+const CONJUNTOS = ['jardins', 'rede', 'cursos', 'bairros']; // todos precisam de um CSV no servidor
 let fase = 'verificando';
 let iniciou = false;
 const ouvintes = new Set();
@@ -24,7 +25,8 @@ function iniciar() {
   iniciou = true;
   getDados()
     .then((arquivos) => {
-      if (arquivos.length) return mudar('pronto');
+      const completo = CONJUNTOS.every((id) => arquivos.some((a) => a.datasetId === id && /\.csv$/i.test(a.nome)));
+      if (completo) return mudar('pronto');
       mudar('atualizando');
       return atualizarDados()
         .catch(() => {}) // se a PBH estiver fora do ar, as telas mostram o aviso de "sem dados"
