@@ -43,7 +43,7 @@ O layout é **responsivo**: no celular o cabeçalho mostra só os ícones, os n�
 ### Mapa
 O mapa (Leaflet, com base do OpenStreetMap) fica no centro, e dois painéis recolhíveis ficam sobre ele.
 
-#### Camadas e locais
+### Camadas e locais
 ![Mapa com as camadas ligadas e o painel Camadas e locais](docs/img/05-mapa-camadas.webp)
 
 - **Jardins de chuva:** cada jardim aparece como um **marcador** (pin) colorido pela disponibilidade (verde: disponível; vermelho: indisponível). O interruptor **Mostrar apenas disponíveis** esconde os indisponíveis.
@@ -53,7 +53,7 @@ O mapa (Leaflet, com base do OpenStreetMap) fica no centro, e dois painéis reco
 
 ![Popup de um jardim de chuva](docs/img/06-popup-jardim.webp)
 
-#### Modo de análise
+### Modo de análise
 Painel separado, com o interruptor **Ligar modo de análise**. Há dois tipos:
 
 ![Modo de análise ligado, com o bairro Serra analisado](docs/img/07-modo-analise.webp)
@@ -84,7 +84,7 @@ Ao clicar em um ponto roxo (ou em um jardim existente), use o botão de relatór
 
 A IA usa a **sua própria chave** (Google Gemini, gratuita em [aistudio.google.com/apikey](https://aistudio.google.com/apikey)), cadastrada em Configurações. A chave é guardada **cifrada** no servidor e nunca chega ao navegador. Sem chave, o relatório não é gerado.
 
-### Caso real: um alagamento no mesmo local que o BeAgua apontou
+## Caso real: um alagamento no mesmo local que o BeAgua apontou
 Ao usar a **análise por endereço** no CEP **30380-110** (região da Rua Tenente Renato César, no Cidade Jardim, em Belo Horizonte), o BeAgua apontou 8 pontos sugeridos num raio de 1 km. O **ponto #1** recebeu:
 
 - **Prioridade Urgente**, ou seja, um encontro de córregos próximo e sem microdrenagem no local;
