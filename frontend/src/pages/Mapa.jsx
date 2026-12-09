@@ -39,7 +39,9 @@ export default function Mapa() {
     const n = v.replace(/\D/g, '').slice(0, 8);
     return n.length > 5 ? `${n.slice(0, 5)}-${n.slice(5)}` : n;
   };
-  const { bairros, erro: erroBairros } = useBairros(modoIA);
+  // a lista de bairros é buscada assim que o servidor está pronto (não só ao ligar o modo), para já estar à mão quando o dropdown abrir
+  const { bairros, erro: erroBairros } = useBairros(pronto);
+  const carregandoBairros = modoIA && !bairros.length && !erroBairros;
   // A análise é só o cálculo por critérios (sem IA). Os pontos roxos só aparecem depois de clicar em "Analisar".
   const [bairroAnalisado, setBairroAnalisado] = useState('');
   const { analise: analiseBairro, carregando: carregandoBairro, erro: erroAnalise } = useAnalise(modoIA ? bairroAnalisado : '', false);
@@ -152,8 +154,15 @@ export default function Mapa() {
   // botão Analisar e resumo: iguais nas duas análises
   const blocoAnalise = (
     <>
-      <button type="button" className="btn-ia" onClick={analisar} disabled={!podeAnalisar}>
-        Analisar
+      <button type="button" className="btn-ia" onClick={analisar} disabled={!podeAnalisar} aria-busy={carregandoBairros}>
+        {carregandoBairros ? (
+          <>
+            <span className="spinner" aria-hidden="true" />
+            Carregando bairros
+          </>
+        ) : (
+          'Analisar'
+        )}
       </button>
       {(modoIA || modoEnd) && analisando && <p className="ia-status">{modoEnd ? 'Calculando o seu local...' : 'Calculando os pontos do bairro...'}</p>}
       {analise && !analisando && !analise.aviso && (
